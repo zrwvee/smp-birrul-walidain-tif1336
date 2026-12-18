@@ -1,0 +1,19 @@
+[project]
+name = "smpbw-backend"
+version = "0.1.0"
+description = "REST API Website SMP Birrul Walidain Muhammadiyah Sragen"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.0,<7.0",
+    "djangorestframework>=3.17",
+    "djangorestframework-simplejwt>=5.5",
+    "django-cors-headers>=4.7",
+    "drf-spectacular>=0.28",
+    "django-filter>=25.1",
+    "dj-database-url>=2.3",
+    "psycopg[binary]>=3.2",
+    "pillow>=11.1",
+    "whitenoise>=6.9",
+    "gunicorn>=23.0",
+    "python-dotenv>=1.1",
+]

@@ -1,0 +1,40 @@
+// frontend/src/pages/LayananDetailPage.jsx
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { apiFetch } from "../api/client";
+import LoadingState from "../components/LoadingState";
+import NotFoundPage from "./NotFoundPage";
+
+export default function LayananDetailPage() {
+  const { slug } = useParams();
+  const [item, setItem] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    apiFetch(`/layanan/${slug}/`)
+      .then((res) => {
+        setItem(res);
+        document.title = `${res.nama} — SMP Birrul Walidain`;
+      })
+      .catch(() => setNotFound(true));
+  }, [slug]);
+
+  if (notFound) return <NotFoundPage />;
+  if (!item) return <LoadingState />;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-12">
+      <Link to="/layanan" className="text-sm font-semibold text-[#0b875b] hover:underline">
+        ← Kembali ke daftar program
+      </Link>
+      <h1 className="mt-4 text-3xl font-extrabold text-[#045938]">{item.nama}</h1>
+      <p className="mt-2 text-slate-600">{item.ringkasan}</p>
+      {item.gambar && (
+        <img src={item.gambar} alt={item.nama} className="mt-6 h-72 w-full rounded-xl object-cover" />
+      )}
+      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+        {item.deskripsi}
+      </div>
+    </div>
+  );
+}

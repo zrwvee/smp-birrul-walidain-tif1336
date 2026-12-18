@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-muh-green: #045938;
+  --color-muh-green-dark: #034129;
+  --color-muh-emerald: #0b875b;
+  --color-muh-gold: #d4a017;
+  --color-muh-surface: #f4f7f5;
+}
