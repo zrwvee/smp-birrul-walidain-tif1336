@@ -68,10 +68,11 @@ export default function ProfilPage() {
         </div>
       </div>
 
-      {pengurus.length > 0 && (
-        <h2 className="mt-12 text-2xl font-bold text-[#045938]">
-          Pimpinan & Pengurus
-        </h2>
+      <h2 className="mt-12 text-2xl font-bold text-[#045938]">
+        Pimpinan & Pengurus
+      </h2>
+      {!pengurus.length && (
+        <p className="mt-3">Data pengurus belum tersedia.</p>
       )}
       <div className="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
         {pengurus.map((item) => (

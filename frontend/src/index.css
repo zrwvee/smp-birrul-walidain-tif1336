@@ -941,3 +941,30 @@ html[data-theme="dark"] {
 [data-theme="dark"] main .border-red-300:hover {
   background: #402126;
 }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 2rem;
+  border-bottom: 1px solid #809c923d;
+  text-align: center;
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: end;
+  padding: 0 4px;
+  font-size: clamp(0.74rem, 2vw, 1rem);
+  overflow-wrap: anywhere;
+}
+.stats div + div {
+  border-left: 1px solid #809c9255;
+}
+.stats dd {
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: #08734d;
+  line-height: 1.25;
+}
+[data-theme="dark"] .stats dd {
+  color: #80e5ba;
+}

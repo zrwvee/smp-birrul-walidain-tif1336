@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
@@ -29,9 +30,10 @@ class ProfilSerializer(serializers.ModelSerializer):
             "angka_penting",
         ]
 
-    def get_misi_list(self, obj):
+    def get_misi_list(self, obj) -> list[str]:
         return [line.strip() for line in obj.misi.splitlines() if line.strip()]
 
+    @extend_schema_field({"type":"array","items":{"type":"object","properties":{"label":{"type":"string"},"nilai":{"type":"string"}}}})
     def get_angka_penting(self, obj):
         return [
             {"label": obj.angka_1_label, "nilai": obj.angka_1_nilai},
@@ -78,7 +80,7 @@ class BeritaSerializer(serializers.ModelSerializer):
 class AgendaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Agenda
-        fields = ["id", "nama_kegiatan", "waktu_mulai", "tempat", "keterangan"]
+        fields = ["id", "nama_kegiatan", "waktu_mulai", "tempat", "keterangan", "jam_diketahui", "sumber"]
 
 
 class PesanMasukSerializer(serializers.ModelSerializer):

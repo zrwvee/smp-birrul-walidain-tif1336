@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../api/client";
 
 export default function KontakPage() {
-  const [profil, setProfil] = useState(null);
+  const [profil, setProfil] = useState();
   const [form, setForm] = useState({
     nama: "",
     email: "",
@@ -17,7 +17,7 @@ export default function KontakPage() {
     document.title = "Kontak — SMP Birrul Walidain Muhammadiyah Sragen";
     apiFetch("/profil/")
       .then(setProfil)
-      .catch(() => {});
+      .catch(() => setProfil(null));
   }, []);
 
   const handleSubmit = async (e) => {
@@ -72,6 +72,13 @@ export default function KontakPage() {
             className="rounded-xl mb-6 w-full"
           />
           <h2 className="text-xl font-bold text-[#045938]">Informasi Kontak</h2>
+          {profil === undefined ? (
+            <p>Memuat kontak…</p>
+          ) : profil === null ? (
+            <p>
+              Profil gagal dimuat. Kontak berikut berasal dari arsip sekolah.
+            </p>
+          ) : null}
           <p className="mt-3 text-sm text-slate-700">
             <strong>Alamat:</strong>{" "}
             {profil?.alamat ||

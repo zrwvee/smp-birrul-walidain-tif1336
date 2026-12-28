@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+const API_URL = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
 
 export function getToken() {
   return localStorage.getItem("smpbw_access_token");
@@ -16,7 +16,9 @@ export function clearTokens() {
 
 export async function apiFetch(endpoint, options = {}) {
   const { publicRequest, ...requestOptions } = options;
-  const token = publicRequest ? null : getToken();
+  if (!API_URL) throw new Error("VITE_API_URL belum diatur.");
+  const token =
+    publicRequest || !endpoint.startsWith("/kelola/") ? null : getToken();
   const headers = { ...(options.headers || {}) };
 
   if (!(options.body instanceof FormData) && !headers["Content-Type"]) {

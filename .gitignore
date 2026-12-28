@@ -1,10 +1,25 @@
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Python
 *.sqlite3
 __pycache__/
 *.py[cod]
 .venv/
+
+# Frontend
 node_modules/
 dist/
+
+# Django
 media/
 staticfiles/
+
+# Security
+*.pem
+
+# Operating system
 .DS_Store
+Thumbs.db

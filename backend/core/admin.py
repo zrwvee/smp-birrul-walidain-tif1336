@@ -52,7 +52,13 @@ class PesanMasukAdmin(admin.ModelAdmin):
     list_display = ("subjek", "nama", "email", "waktu_kirim", "sudah_dibaca")
     list_filter = ("sudah_dibaca", "waktu_kirim")
     search_fields = ("nama", "email", "subjek", "pesan")
-    readonly_fields = ("nama", "email", "subjek", "pesan", "waktu_kirim")
+    readonly_fields = ("nama", "email", "subjek", "pesan", "waktu_kirim", "sudah_dibaca")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
     def has_add_permission(self, request):
         return False

@@ -3,32 +3,47 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import LoadingState from "../components/LoadingState";
+import ErrorState from "../components/ErrorState";
 import NotFoundPage from "./NotFoundPage";
 
 export default function BeritaDetailPage() {
   const { slug } = useParams();
   const [berita, setBerita] = useState(null);
-  const [lainnya, setLainnya] = useState([]);
+  const [lainnya, setLainnya] = useState();
   const [notFound, setNotFound] = useState(false);
 
+  const [error, setError] = useState("");
   useEffect(() => {
-    setBerita(null);
+    let live = true;
+    setError("");
     setNotFound(false);
+    setLainnya(undefined);
+    setBerita(null);
     apiFetch(`/berita/${slug}/`)
       .then((res) => {
+        if (!live) return;
         setBerita(res);
         document.title = `${res.judul} — SMP Birrul Walidain`;
       })
-      .catch(() => setNotFound(true));
+      .catch(
+        (e) =>
+          live && (e.status === 404 ? setNotFound(true) : setError(e.message)),
+      );
 
     apiFetch("/berita/?page=1")
-      .then((res) =>
-        setLainnya(
-          (res.results || []).filter((b) => b.slug !== slug).slice(0, 3),
-        ),
+      .then(
+        (res) =>
+          live &&
+          setLainnya(
+            (res.results || []).filter((b) => b.slug !== slug).slice(0, 3),
+          ),
       )
-      .catch(() => {});
+      .catch(() => live && setLainnya(null));
+    return () => {
+      live = false;
+    };
   }, [slug]);
+  if (error) return <ErrorState message={error} />;
 
   if (notFound) return <NotFoundPage />;
   if (!berita) return <LoadingState />;
@@ -72,7 +87,12 @@ export default function BeritaDetailPage() {
         )}
       </article>
 
-      {lainnya.length > 0 && (
+      {lainnya === undefined ? (
+        <p>Memuat berita lainnya…</p>
+      ) : lainnya === null ? (
+        <p>Berita terkait belum dapat dimuat.</p>
+      ) : null}
+      {lainnya?.length > 0 && (
         <div className="mt-12">
           <h2 className="text-xl font-bold text-[#045938]">Berita Lainnya</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">

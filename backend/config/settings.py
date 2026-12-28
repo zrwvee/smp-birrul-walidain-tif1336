@@ -8,8 +8,22 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-key-ubah-di-produksi")
-DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
+PRODUCTION = os.getenv("RENDER") == "true" or os.getenv("APP_ENV") == "production"
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY and PRODUCTION:
+    raise ImproperlyConfigured("SECRET_KEY wajib di produksi.")
+LOCAL_DB_KEY = os.getenv("LOCAL_DB_KEY") if not PRODUCTION else None
+if LOCAL_DB_KEY:
+    import hashlib
+    db_key = Path(LOCAL_DB_KEY).read_text().strip()
+    SECRET_KEY = hashlib.sha256(("local-django-" + db_key).encode()).hexdigest()
+SECRET_KEY = SECRET_KEY or get_random_secret_key()
+if PRODUCTION:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+DEBUG = not PRODUCTION and os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = [
     h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()
@@ -74,8 +88,19 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
+if LOCAL_DB_KEY:
+    from urllib.parse import quote
+    DATABASE_URL = f"postgresql://smpbw:{quote(db_key,safe='')}@db:5432/smpbw"
+if PRODUCTION and not DATABASE_URL:
+    raise ImproperlyConfigured("DATABASE_URL wajib di produksi.")
 if DATABASE_URL:
-    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
+    DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=PRODUCTION or os.getenv("DB_SSL", "false").lower() == "true",
+    )
+}
 else:
     DATABASES = {
         "default": {
@@ -98,7 +123,34 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+}
+USE_S3 = os.getenv("USE_S3", "false").lower() == "true"
+if USE_S3:
+    from botocore.config import Config
+    required = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_S3_REGION_NAME",
+                "AWS_STORAGE_BUCKET_NAME", "AWS_S3_ENDPOINT_URL"]
+    missing = [k for k in required if not os.getenv(k)]
+    if missing:
+        raise ImproperlyConfigured("Konfigurasi Storage belum lengkap: " + ", ".join(missing))
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "endpoint_url": os.environ["AWS_S3_ENDPOINT_URL"].rstrip("/"),
+            "region_name": os.environ["AWS_S3_REGION_NAME"],
+            "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+            "location": "sekolah",
+            "file_overwrite": False,
+            "default_acl": None,
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+            "client_config": Config(signature_version="s3v4", s3={"addressing_style":"path"},
+                                    request_checksum_calculation="when_required",
+                                    response_checksum_validation="when_required"),
+        },
+    }
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

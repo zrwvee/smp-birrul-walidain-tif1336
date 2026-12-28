@@ -4,7 +4,7 @@ import { apiFetch, clearTokens, getToken } from "../api/client";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const [berita, setBerita] = useState([]);
+  const [berita, setBerita] = useState();
   const [pesan, setPesan] = useState([]);
   const [inboxError, setInboxError] = useState("");
   const [ready, setReady] = useState(false);
@@ -13,9 +13,20 @@ export default function DashboardPage() {
     judul: "",
     ringkasan: "",
     isi: "",
-    tanggal_terbit: new Date().toISOString().slice(0, 10),
+    tanggal_terbit: new Date().toLocaleDateString("sv-SE", {
+      timeZone: "Asia/Jakarta",
+    }),
     status: "terbit",
   });
+  const [problem, setProblem] = useState("");
+  function report(e) {
+    if (!authError(e))
+      setProblem(
+        Object.entries(e.data || {})
+          .map(([k, v]) => k + " — " + v)
+          .join(" • ") || e.message,
+      );
+  }
   const [file, setFile] = useState(null);
 
   const authError = (err) => {
@@ -43,7 +54,7 @@ export default function DashboardPage() {
     try {
       setBerita(await apiFetch("/kelola/berita/"));
     } catch (err) {
-      authError(err);
+      report(err);
     }
   };
 
@@ -67,34 +78,48 @@ export default function DashboardPage() {
 
   const handleSaveBerita = async (e) => {
     e.preventDefault();
-    const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-    if (file) fd.append("gambar_sampul", file);
+    const target = e.currentTarget;
+    setProblem("");
+    try {
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      if (file) fd.append("gambar_sampul", file);
 
-    if (editingId) {
-      await apiFetch(`/kelola/berita/${editingId}/`, {
-        method: "PATCH",
-        body: fd,
+      if (editingId) {
+        await apiFetch(`/kelola/berita/${editingId}/`, {
+          method: "PATCH",
+          body: fd,
+        });
+      } else {
+        await apiFetch("/kelola/berita/", { method: "POST", body: fd });
+      }
+      target.reset();
+      setEditingId(null);
+      setFile(null);
+      setForm({
+        judul: "",
+        ringkasan: "",
+        isi: "",
+        tanggal_terbit: new Date().toLocaleDateString("sv-SE", {
+          timeZone: "Asia/Jakarta",
+        }),
+        status: "terbit",
       });
-    } else {
-      await apiFetch("/kelola/berita/", { method: "POST", body: fd });
+      loadAll();
+    } catch (e) {
+      report(e);
     }
-    setEditingId(null);
-    setFile(null);
-    setForm({
-      judul: "",
-      ringkasan: "",
-      isi: "",
-      tanggal_terbit: new Date().toISOString().slice(0, 10),
-      status: "terbit",
-    });
-    loadAll();
   };
 
   const handleDelete = async (id) => {
     if (!confirm("Hapus berita ini?")) return;
-    await apiFetch(`/kelola/berita/${id}/`, { method: "DELETE" });
-    loadAll();
+    setProblem("");
+    try {
+      await apiFetch(`/kelola/berita/${id}/`, { method: "DELETE" });
+      loadAll();
+    } catch (e) {
+      report(e);
+    }
   };
 
   const handleMarkRead = async (id) => {
@@ -142,6 +167,11 @@ export default function DashboardPage() {
       </a>
 
       {/* Form Tambah / Ubah Berita */}
+      {problem && (
+        <p className="notice" role="alert">
+          {problem}
+        </p>
+      )}
       <form
         onSubmit={handleSaveBerita}
         className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -216,7 +246,12 @@ export default function DashboardPage() {
             </tr>
           </thead>
           <tbody>
-            {berita.map((b) => (
+            {!berita && !problem && (
+              <tr>
+                <td colSpan="4">Memuat berita…</td>
+              </tr>
+            )}
+            {berita?.map((b) => (
               <tr key={b.id} className="border-t border-slate-100">
                 <td className="p-3 font-medium">{b.judul}</td>
                 <td className="p-3">{b.tanggal_terbit}</td>

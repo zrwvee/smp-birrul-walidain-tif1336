@@ -20,11 +20,16 @@ export default function BeritaListPage() {
     query.set("page", String(page));
     if (q) query.set("search", q);
 
+    let live = true;
+    setInput(q);
     setError("");
     setData(null);
     apiFetch(`/berita/?${query.toString()}`)
-      .then(setData)
-      .catch((e) => setError(e.message));
+      .then((x) => live && setData(x))
+      .catch((e) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
   }, [page, q]);
 
   const handleSearch = (e) => {

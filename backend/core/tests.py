@@ -130,3 +130,58 @@ class APITests(APITestCase):
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+
+class IntegrationTests(APITestCase):
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        from django.test import override_settings
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=folder.name, STORAGES={
+            "default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},
+            "staticfiles":{"BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"},
+        }))
+
+    def test_import_repeat(self):
+        from django.core.management import call_command
+        from io import StringIO
+        for i in range(2):
+            call_command("seed_data",stdout=StringIO())
+        self.assertEqual((Profil.objects.count(), Layanan.objects.count(), Berita.objects.count(),
+                          Agenda.objects.count(), Pengurus.objects.count()),(1,15,6,12,0))
+        self.assertTrue(self.client.get("/api/profil/").data["gambar_utama"].startswith("http://testserver/media/"))
+        self.assertFalse(Agenda.objects.filter(jam_diketahui=True).exists())
+        self.assertEqual(Agenda.objects.filter(sumber__startswith="https://smpbirrulwalidainsragen.sch.id/").count(),12)
+
+    def test_simulation(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command("seed_data",simulasi=True,stdout=StringIO())
+        self.assertFalse(Profil.objects.exists())
+        self.assertFalse(Agenda.objects.exists())
+
+    def test_pesan_edit(self):
+        from .models import PesanMasuk
+        p=PesanMasuk.objects.create(nama="Uji",email="uji@example.com",subjek="Uji",pesan="Pesan asli dari pengunjung.")
+        url=f"/api/kelola/pesan/{p.pk}/"
+        self.assertEqual(self.client.get(url).status_code,401)
+        self.client.force_authenticate(User.objects.create_user(username="operator",is_staff=True))
+        self.assertEqual(self.client.patch(url,{"pesan":"ditimpa","sudah_dibaca":True},format="json").status_code,200)
+        p.refresh_from_db()
+        self.assertTrue(p.sudah_dibaca)
+        self.assertEqual(p.pesan,"Pesan asli dari pengunjung.")
+        self.assertEqual(self.client.delete(url).status_code,405)
+
+    def test_upload_search_and_slug(self):
+        from pathlib import Path
+        self.client.force_authenticate(User.objects.create_user(username="operator",is_staff=True))
+        data=dict(judul="Kunjungan",ringkasan="Kabar",isi="Kegiatan kelas",tanggal_terbit=str(timezone.localdate()),status="terbit")
+        with (Path(__file__).parent/"seed_assets"/"birrul.png").open("rb") as foto:
+            res=self.client.post("/api/kelola/berita/",dict(**data,gambar_sampul=foto),format="multipart")
+        self.assertEqual(res.status_code,201,res.data)
+        self.assertTrue(res.data["gambar_sampul"].startswith("http://testserver/media/"))
+        for i in range(6):
+            Berita.objects.create(**data)
+        self.assertEqual(Berita.objects.values("slug").distinct().order_by().count(),7)
+        self.assertEqual(len(self.client.get("/api/berita/?search=Kunjungan&page=2").data["results"]),1)
+        self.assertEqual(self.client.get("/api/berita/?search=xyzabc").data["count"],0)

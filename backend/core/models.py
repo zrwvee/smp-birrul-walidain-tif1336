@@ -48,6 +48,7 @@ class Profil(models.Model):
     angka_3_nilai = models.CharField(max_length=40, default="Belum tersedia")
 
     class Meta:
+        constraints = [models.UniqueConstraint(models.Value(1), name="profil_hanya_satu")]
         verbose_name = "Profil Organisasi"
         verbose_name_plural = "Profil Organisasi"
 
@@ -132,6 +133,8 @@ class Berita(models.Model):
 class Agenda(models.Model):
     nama_kegiatan = models.CharField(max_length=200)
     waktu_mulai = models.DateTimeField()
+    jam_diketahui = models.BooleanField(default=True, help_text="Matikan bila hanya tanggal tersedia. Gunakan 00.00 WIB sebagai penanda internal.")
+    sumber = models.URLField(blank=True, max_length=500)
     tempat = models.CharField(max_length=200)
     keterangan = models.TextField(blank=True, default="")
 

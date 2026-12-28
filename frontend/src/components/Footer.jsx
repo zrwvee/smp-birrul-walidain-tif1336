@@ -3,45 +3,57 @@ import { Link } from "react-router-dom";
 import { Brand } from "./Navbar";
 import { apiFetch } from "../api/client";
 export default function Footer() {
-  const [p, set] = useState({}),
-    [links, setLinks] = useState([]);
+  const [p, set] = useState(),
+    [links, setLinks] = useState();
   useEffect(() => {
     apiFetch("/profil/")
       .then(set)
-      .catch(() => {});
+      .catch(() => set(null));
     apiFetch("/tautan/")
       .then(setLinks)
-      .catch(() => {});
+      .catch(() => setLinks(null));
   }, []);
   return (
     <footer>
       <div className="frame">
         <div>
           <Brand />
+          {p === undefined ? (
+            <p>Memuat profil…</p>
+          ) : p === null ? (
+            <p>
+              Profil gagal dimuat. Kontak berikut berasal dari arsip sekolah.
+            </p>
+          ) : null}
           <p>
-            {p.alamat ||
+            {p?.alamat ||
               "Jalan Tuntang No. 5, Cantel Wetan, Sragen Tengah, Jawa Tengah"}
           </p>
         </div>
         <div>
           <strong>Hubungi sekolah</strong>
           <a
-            href={"mailto:" + (p.email || "smpbirrulwalidainsragen@gmail.com")}
+            href={"mailto:" + (p?.email || "smpbirrulwalidainsragen@gmail.com")}
           >
-            {p.email || "smpbirrulwalidainsragen@gmail.com"}
+            {p?.email || "smpbirrulwalidainsragen@gmail.com"}
           </a>
           <a
             href={
-              "tel:" + (p.telepon || "+622718823600").replace(/[^+0-9]/g, "")
+              "tel:" + (p?.telepon || "+622718823600").replace(/[^+0-9]/g, "")
             }
           >
-            {p.telepon || "(0271) 8823600"}
+            {p?.telepon || "(0271) 8823600"}
           </a>
           <Link to="/kontak">Kirim pesan →</Link>
         </div>
         <div>
           <strong>Tautan terkait</strong>
-          {(links.length
+          {links === undefined ? (
+            <p>Memuat tautan…</p>
+          ) : links === null ? (
+            <p>Daftar tautan gagal dimuat.</p>
+          ) : null}
+          {(links?.length
             ? links
             : [
                 {
@@ -62,6 +74,26 @@ export default function Footer() {
             SMP Birrul Walidain Muhammadiyah Sragen
           </a>
           .
+          <br />
+          <a href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg">
+            <img
+              width="48"
+              height="48"
+              style={{
+                display: "inline",
+                background: "white",
+                marginRight: 12,
+              }}
+              src="/muhammadiyah.svg"
+              alt="Muhammadiyah"
+            />
+            Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via
+            Wikimedia Commons
+          </a>
+          , lisensi{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+            CC BY-SA 4.0
+          </a>
         </small>
       </div>
     </footer>

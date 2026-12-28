@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import LoadingState from "../components/LoadingState";
+import ErrorState from "../components/ErrorState";
 import NotFoundPage from "./NotFoundPage";
 
 export default function LayananDetailPage() {
@@ -11,14 +12,27 @@ export default function LayananDetailPage() {
   const [item, setItem] = useState(null);
   const [notFound, setNotFound] = useState(false);
 
+  const [error, setError] = useState("");
   useEffect(() => {
+    let live = true;
+    setError("");
+    setNotFound(false);
+    setItem(null);
     apiFetch(`/layanan/${slug}/`)
       .then((res) => {
+        if (!live) return;
         setItem(res);
         document.title = `${res.nama} — SMP Birrul Walidain`;
       })
-      .catch(() => setNotFound(true));
+      .catch(
+        (e) =>
+          live && (e.status === 404 ? setNotFound(true) : setError(e.message)),
+      );
+    return () => {
+      live = false;
+    };
   }, [slug]);
+  if (error) return <ErrorState message={error} />;
 
   if (notFound) return <NotFoundPage />;
   if (!item) return <LoadingState />;

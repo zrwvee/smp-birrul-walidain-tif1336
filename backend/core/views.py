@@ -1,4 +1,5 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -31,6 +32,7 @@ class PesanThrottle(AnonRateThrottle):
 
 
 class ProfilView(APIView):
+    serializer_class = ProfilSerializer
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -55,7 +57,8 @@ class LayananViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class BeritaPublikViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Berita.terbit.all()
+    def get_queryset(self):
+        return Berita.terbit.all()
     serializer_class = BeritaSerializer
     permission_classes = [AllowAny]
     pagination_class = BeritaPagination
@@ -65,6 +68,10 @@ class BeritaPublikViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class AgendaViewSet(viewsets.ReadOnlyModelViewSet):
+    @extend_schema(parameters=[OpenApiParameter("waktu", str, enum=["akan-datang","selesai"])])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     serializer_class = AgendaSerializer
     permission_classes = [AllowAny]
 
@@ -89,6 +96,7 @@ class PesanMasukCreateView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [PesanThrottle]
 
+    @extend_schema(request=PesanMasukSerializer, responses={201: PesanMasukSerializer, 400: dict, 429:dict})
     def post(self, request):
         serializer = PesanMasukSerializer(data=request.data)
         if serializer.is_valid():

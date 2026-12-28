@@ -1,3 +1,4 @@
+import { tanggal } from "../tanggal";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +12,7 @@ import {
   Play,
 } from "lucide-react";
 import { apiFetch } from "../api/client";
-import { Program, classes, kind } from "../components/Program";
+import { Program } from "../components/Program";
 import { Gallery } from "./Galeri";
 
 const slides = [
@@ -40,7 +41,7 @@ const slides = [
     "/galeri",
   ],
 ];
-function Hero() {
+function Hero({ foto }) {
   const [slide, set] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -66,7 +67,11 @@ function Hero() {
       <img
         key={img}
         className="heroPhoto"
-        src={"/sekolah/" + img}
+        src={slide === 0 && foto ? foto : "/sekolah/" + img}
+        onError={(e) => {
+          if (!e.currentTarget.src.endsWith("/sekolah/" + img))
+            e.currentTarget.src = "/sekolah/" + img;
+        }}
         alt={alt}
         fetchPriority="high"
       />
@@ -166,12 +171,25 @@ export default function HomePage() {
   useEffect(() => {
     document.title = "Beranda — SMP Birrul Walidain Muhammadiyah Sragen";
   }, []);
+  const profil = usePublic("/profil/");
   const programs = usePublic("/layanan/");
   const berita = usePublic("/berita/?page=1");
   const agenda = usePublic("/agenda/?waktu=akan-datang");
   return (
     <>
-      <Hero />
+      <Hero foto={profil?.gambar_utama} />
+      {profil?.angka_penting?.length ? (
+        <dl className="frame stats">
+          {profil.angka_penting.slice(0, 3).map((x) => (
+            <div key={x.label}>
+              <dt>{x.label}</dt>
+              <dd>{x.nilai}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <Notice data={profil}>Statistik belum tersedia.</Notice>
+      )}
       <section className="frame section">
         <Heading
           label="Pilihan belajar"
@@ -180,14 +198,13 @@ export default function HomePage() {
           link="Semua program"
         />
         <div className="trio">
-          {classes.map(([nama, , , , ringkasan], i) => (
-            <Program
-              key={nama}
-              item={
-                programs?.find((x) => kind(x.nama) === i) || { nama, ringkasan }
-              }
-            />
-          ))}
+          {programs?.length ? (
+            programs
+              .slice(0, 3)
+              .map((item) => <Program key={item.slug} item={item} />)
+          ) : (
+            <Notice data={programs}>Program belum tersedia.</Notice>
+          )}
         </div>
       </section>
       <section className="tint">
@@ -242,10 +259,7 @@ export default function HomePage() {
           agenda.slice(0, 3).map((a) => (
             <Link key={a.id} to="/agenda">
               <CalendarDays />
-              {new Date(a.waktu_mulai).toLocaleString("id-ID", {
-                timeZone: "Asia/Jakarta",
-              })}{" "}
-              WIB <strong>{a.nama_kegiatan}</strong>
+              {tanggal(a)} <strong>{a.nama_kegiatan}</strong>
               <MapPin />
               {a.tempat}
             </Link>
