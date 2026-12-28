@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/sekolah/logo.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved choice before the first paint.
+      (() => {
+        let mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        try {
+          const saved = localStorage.getItem("smpbw-theme");
+          if (saved === "light" || saved === "dark") mode = saved;
+        } catch {}
+        document.documentElement.dataset.theme = mode;
+        document.querySelector('meta[name="theme-color"]').content = mode === "dark" ? "#0c201e" : "#ffffff";
+      })();
+    </script>
     <title>SMP Birrul Walidain Muhammadiyah Sragen</title>
     <meta name="description" content="Profil, program, dan kegiatan sekolah - SMP Birrul Walidain Muhammadiyah Sragen" />
   </head>

@@ -1,6 +1,15 @@
 import { useState, useEffect } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Menu, X, LayoutDashboard, Mail, Phone, MapPin } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  LayoutDashboard,
+  Mail,
+  Phone,
+  MapPin,
+} from "lucide-react";
 
 const links = {
   "/": "Beranda",
@@ -21,6 +30,62 @@ export function Brand() {
     </Link>
   );
 }
+function ThemeSwitch() {
+  const [dark, setDark] = useState(
+    () => document.documentElement.dataset.theme === "dark",
+  );
+
+  function apply(value) {
+    setDark(value);
+    document.documentElement.dataset.theme = value ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]').content = value
+      ? "#0c201e"
+      : "#ffffff";
+  }
+
+  useEffect(() => {
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    function sync() {
+      try {
+        const pref = localStorage.getItem("smpbw-theme");
+        apply(pref === "dark" || (pref !== "light" && system.matches));
+      } catch {}
+    }
+    function onStorage(e) {
+      if (e.key === "smpbw-theme" || e.key === null) sync();
+    }
+    system.addEventListener("change", sync);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      system.removeEventListener("change", sync);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className="themeSwitch"
+      role="switch"
+      aria-checked={dark}
+      aria-label="Tema gelap"
+      title={dark ? "Gunakan tema terang" : "Gunakan tema gelap"}
+      onClick={() => {
+        apply(!dark);
+        try {
+          localStorage.setItem("smpbw-theme", dark ? "light" : "dark");
+        } catch {}
+      }}
+    >
+      {dark ? (
+        <Sun aria-hidden="true" size={21} />
+      ) : (
+        <Moon aria-hidden="true" size={20} />
+      )}
+    </button>
+  );
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -54,6 +119,7 @@ export default function Navbar() {
       >
         <div className="frame">
           <Brand />
+          <ThemeSwitch />
           <button
             className="mobileNav"
             aria-label="Menu navigasi"
