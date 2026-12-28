@@ -23,3 +23,6 @@ staticfiles/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# GitHub Actions
+.github/workflows/checks.yml
