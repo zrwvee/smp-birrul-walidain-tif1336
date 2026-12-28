@@ -1,157 +1,238 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Images,
+  CalendarDays,
+  MapPin,
+  Newspaper,
+} from "lucide-react";
 import { apiFetch } from "../api/client";
-import LoadingState from "../components/LoadingState";
-import ErrorState from "../components/ErrorState";
+import { Program, classes, kind } from "../components/Program";
+import { Gallery } from "./Galeri";
 
+const slides = [
+  [
+    "birrul.png",
+    "Dua siswi berseragam kepanduan",
+    "Modern, Islami,",
+    "Berprestasi.",
+    "Kenali Sekolah",
+    "/profil",
+  ],
+  [
+    "tahfidz.png",
+    "Siswa bersama buku dan Al-Qur’an",
+    "Belajar bersama",
+    "Al-Qur’an.",
+    "Jelajahi Program",
+    "/layanan",
+  ],
+  [
+    "tapak.png",
+    "Dua siswa berpakaian Tapak Suci",
+    "Temukan bakat,",
+    "raih prestasi.",
+    "Lihat Kegiatan",
+    "/galeri",
+  ],
+];
+function Hero() {
+  const [slide, set] = useState(0);
+  const change = (d) => set((s) => (s + d + slides.length) % slides.length);
+  const [img, alt, line, gold, cta, path] = slides[slide];
+  return (
+    <section
+      className="hero"
+      aria-label="Sorotan sekolah"
+      aria-roledescription="karusel"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") change(-1);
+        if (e.key === "ArrowRight") change(1);
+      }}
+    >
+      <img
+        key={img}
+        className="heroPhoto"
+        src={"/sekolah/" + img}
+        alt={alt}
+        fetchPriority="high"
+      />
+      <div className="frame">
+        <div className="intro" aria-live="polite">
+          <p className="kicker">Qur’anic Character School</p>
+          <h1 key={line}>
+            {line}
+            <br />
+            <em>{gold}</em>
+          </h1>
+          <p className="school">SMP Birrul Walidain Muhammadiyah Sragen</p>
+          <div className="actions">
+            <Link to={path}>
+              {cta}
+              <ArrowRight />
+            </Link>
+            <Link to="/galeri">
+              <Images />
+              Galeri Foto
+            </Link>
+          </div>
+        </div>
+        <div className="controls">
+          <button aria-label="Slide sebelumnya" onClick={() => change(-1)}>
+            <ArrowLeft />
+          </button>
+          <button aria-label="Slide berikutnya" onClick={() => change(1)}>
+            <ArrowRight />
+          </button>
+          <b>0{slide + 1}</b>
+          <div>
+            {slides.map((s, i) => (
+              <button
+                key={s[0]}
+                aria-label={"Slide " + (i + 1)}
+                aria-pressed={slide === i}
+                onClick={() => set(i)}
+              />
+            ))}
+          </div>
+          03
+        </div>
+      </div>
+    </section>
+  );
+}
+function Heading({ label, title, to, link }) {
+  return (
+    <div className="heading">
+      <div>
+        <p className="kicker">{label}</p>
+        <h2>{title}</h2>
+      </div>
+      <Link to={to}>
+        {link}
+        <ArrowRight size={18} />
+      </Link>
+    </div>
+  );
+}
+function usePublic(endpoint) {
+  const [data, set] = useState();
+  useEffect(() => {
+    let live = true;
+    apiFetch(endpoint)
+      .then((x) => live && set(x))
+      .catch(() => live && set(null));
+    return () => {
+      live = false;
+    };
+  }, [endpoint]);
+  return data;
+}
+function Notice({ data, children }) {
+  return (
+    <p role="status" className="notice">
+      {data === undefined
+        ? "Memuat data…"
+        : data === null
+          ? "Data belum dapat dimuat. Silakan muat ulang halaman."
+          : children}
+    </p>
+  );
+}
 export default function HomePage() {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-
   useEffect(() => {
     document.title = "Beranda — SMP Birrul Walidain Muhammadiyah Sragen";
-    Promise.all([
-      apiFetch("/profil/"),
-      apiFetch("/layanan/"),
-      apiFetch("/berita/?page=1"),
-      apiFetch("/agenda/?waktu=akan-datang"),
-    ])
-      .then(([profil, layanan, berita, agenda]) => {
-        setData({
-          profil,
-          layanan: layanan.slice(0, 3),
-          berita: (berita.results || []).slice(0, 3),
-          agenda: agenda.slice(0, 3),
-        });
-      })
-      .catch((e) => setError(e.message));
   }, []);
-
-  if (error) return <ErrorState message={error} />;
-  if (!data) return <LoadingState />;
-
-  const { profil, layanan, berita, agenda } = data;
-
+  const programs = usePublic("/layanan/");
+  const berita = usePublic("/berita/?page=1");
+  const agenda = usePublic("/agenda/?waktu=akan-datang");
   return (
-    <div>
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-[#045938] via-[#066d46] to-[#0b875b] text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#f6d365] uppercase">
-              {profil.organisasi_induk}
-            </span>
-            <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
-              {profil.nama}
-            </h1>
-            <p className="mt-4 text-base text-emerald-50/90 md:text-lg">{profil.tagline}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/profil"
-                className="rounded-lg bg-[#d4a017] px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-[#c19112]"
-              >
-                Kenali Sekolah
-              </Link>
-              <Link
-                to="/kontak"
-                className="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                Hubungi Kami
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:grid-cols-1">
-            {profil.angka_penting?.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm"
-              >
-                <p className="text-2xl font-extrabold text-[#f6d365]">{item.nilai}</p>
-                <p className="text-sm text-emerald-50">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3 Program */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-[#045938]">Program & Layanan</h2>
-            <p className="text-sm text-slate-600">Pendidikan karakter dan unggulan sekolah.</p>
-          </div>
-          <Link to="/layanan" className="text-sm font-semibold text-[#0b875b] hover:underline">
-            Lihat semua →
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {layanan.map((item) => (
-            <Link
-              key={item.id}
-              to={`/layanan/${item.slug}`}
-              className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[#0b875b]"
-            >
-              <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#045938]">
-                {item.nama}
-              </h3>
-              <p className="mt-2 text-sm text-slate-600">{item.ringkasan}</p>
-            </Link>
+    <>
+      <Hero />
+      <section className="frame section">
+        <Heading
+          label="Pilihan belajar"
+          title="Program unggulan"
+          to="/layanan"
+          link="Semua program"
+        />
+        <div className="trio">
+          {classes.map(([nama, , , , ringkasan], i) => (
+            <Program
+              key={nama}
+              item={
+                programs?.find((x) => kind(x.nama) === i) || { nama, ringkasan }
+              }
+            />
           ))}
         </div>
       </section>
-
-      {/* 3 Berita */}
-      <section className="bg-[#f4f7f5] py-14">
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-bold text-[#045938]">Berita Terbaru</h2>
-            <Link to="/berita" className="text-sm font-semibold text-[#0b875b] hover:underline">
-              Semua berita →
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {berita.map((b) => (
-              <Link
-                key={b.id}
-                to={`/berita/${b.slug}`}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
-              >
-                {b.gambar_sampul && (
-                  <img src={b.gambar_sampul} alt={b.judul} className="h-44 w-full object-cover" />
-                )}
-                <div className="p-5">
-                  <p className="text-xs font-medium text-[#0b875b]">{b.tanggal_terbit}</p>
-                  <h3 className="mt-1 font-bold text-slate-900">{b.judul}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">{b.ringkasan}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3 Agenda */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold text-[#045938]">Agenda Mendatang</h2>
-          <Link to="/agenda" className="text-sm font-semibold text-[#0b875b] hover:underline">
-            Lihat agenda →
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {agenda.map((a) => (
-            <div key={a.id} className="rounded-xl border-l-4 border-[#d4a017] bg-white p-5 shadow-sm">
-              <p className="text-xs font-semibold text-[#0b875b]">
-                {new Date(a.waktu_mulai).toLocaleString("id-ID")}
-              </p>
-              <h3 className="mt-1 font-bold text-slate-900">{a.nama_kegiatan}</h3>
-              <p className="mt-1 text-sm text-slate-600">{a.tempat}</p>
+      <section className="tint">
+        <div className="frame section">
+          <Heading
+            label="Kabar sekolah"
+            title="Berita terbaru"
+            to="/berita"
+            link="Semua berita"
+          />
+          {berita?.results?.length ? (
+            <div className="trio">
+              {berita.results.slice(0, 3).map((b) => (
+                <Link key={b.id} className="post" to={"/berita/" + b.slug}>
+                  {b.gambar_sampul && (
+                    <img src={b.gambar_sampul} loading="lazy" alt="" />
+                  )}
+                  <time>
+                    <Newspaper size={17} />
+                    {new Date(
+                      b.tanggal_terbit + "T00:00:00",
+                    ).toLocaleDateString("id-ID", { dateStyle: "long" })}
+                  </time>
+                  <h3>{b.judul}</h3>
+                  <p>{b.ringkasan}</p>
+                  <ArrowRight />
+                </Link>
+              ))}
             </div>
-          ))}
+          ) : (
+            <Notice data={berita}>Belum ada berita terbit.</Notice>
+          )}
         </div>
       </section>
-    </div>
+      <section className="frame section">
+        <Heading
+          label="Di balik kelas"
+          title="Galeri kegiatan"
+          to="/galeri"
+          link="Semua foto"
+        />
+        <Gallery compact />
+      </section>
+      <section className="frame section events">
+        <Heading
+          label="Kalender sekolah"
+          title="Agenda mendatang"
+          to="/agenda"
+          link="Semua agenda"
+        />
+        {agenda?.length ? (
+          agenda.slice(0, 3).map((a) => (
+            <Link key={a.id} to="/agenda">
+              <CalendarDays />
+              {new Date(a.waktu_mulai).toLocaleString("id-ID", {
+                timeZone: "Asia/Jakarta",
+              })}{" "}
+              WIB <strong>{a.nama_kegiatan}</strong>
+              <MapPin />
+              {a.tempat}
+            </Link>
+          ))
+        ) : (
+          <Notice data={agenda}>Belum ada agenda mendatang.</Notice>
+        )}
+      </section>
+    </>
   );
 }

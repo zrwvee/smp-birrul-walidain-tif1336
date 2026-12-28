@@ -1,60 +1,68 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Brand } from "./Navbar";
 import { apiFetch } from "../api/client";
-
 export default function Footer() {
-  const [profil, setProfil] = useState(null);
-  const [tautan, setTautan] = useState([]);
-
+  const [p, set] = useState({}),
+    [links, setLinks] = useState([]);
   useEffect(() => {
-    apiFetch("/profil/").then(setProfil).catch(() => {});
-    apiFetch("/tautan/").then(setTautan).catch(() => {});
+    apiFetch("/profil/")
+      .then(set)
+      .catch(() => {});
+    apiFetch("/tautan/")
+      .then(setLinks)
+      .catch(() => {});
   }, []);
-
   return (
-    <footer className="mt-16 bg-[#034129] text-emerald-50">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
+    <footer>
+      <div className="frame">
         <div>
-          <h3 className="text-lg font-bold text-white">
-            {profil?.nama || "SMP Birrul Walidain Muhammadiyah Sragen"}
-          </h3>
-          <p className="mt-2 text-sm text-emerald-100/85">
-            {profil?.alamat || "Sragen, Jawa Tengah"}
-          </p>
-          <p className="mt-1 text-sm text-emerald-100/85">
-            Email: {profil?.email || "info@smpbirrulwalidainsragen.sch.id"}
-          </p>
-        </div>
-
-        <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-[#f6d365]">
-            Tautan Terkait
-          </h4>
-          <ul className="mt-3 space-y-2 text-sm">
-            {tautan.map((t) => (
-              <li key={t.id}>
-                <a
-                  href={t.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-emerald-100 underline-offset-4 hover:text-white hover:underline"
-                >
-                  {t.nama}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="text-xs leading-relaxed text-emerald-100/80">
+          <Brand />
           <p>
-            Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework (TIF1336),
-            bukan website resmi SMP Birrul Walidain Muhammadiyah Sragen.
-          </p>
-          <p className="mt-3">
-            Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons,
-            lisensi CC BY-SA 4.0.
+            {p.alamat ||
+              "Jalan Tuntang No. 5, Cantel Wetan, Sragen Tengah, Jawa Tengah"}
           </p>
         </div>
+        <div>
+          <strong>Hubungi sekolah</strong>
+          <a
+            href={"mailto:" + (p.email || "smpbirrulwalidainsragen@gmail.com")}
+          >
+            {p.email || "smpbirrulwalidainsragen@gmail.com"}
+          </a>
+          <a
+            href={
+              "tel:" + (p.telepon || "+622718823600").replace(/[^+0-9]/g, "")
+            }
+          >
+            {p.telepon || "(0271) 8823600"}
+          </a>
+          <Link to="/kontak">Kirim pesan →</Link>
+        </div>
+        <div>
+          <strong>Tautan terkait</strong>
+          {(links.length
+            ? links
+            : [
+                {
+                  url: "https://smpbirrulwalidainsragen.sch.id/",
+                  nama: "Situs resmi sekolah",
+                },
+              ]
+          ).map((t) => (
+            <a href={t.url} key={t.url} target="_blank" rel="noreferrer">
+              {t.nama}
+            </a>
+          ))}
+        </div>
+        <small className="credit">
+          Proyek kuliah Pemrograman Web Berbasis Framework (TIF1336). Situs ini
+          bukan situs resmi sekolah. Foto dan logo bersumber dari{" "}
+          <a href="https://smpbirrulwalidainsragen.sch.id/">
+            SMP Birrul Walidain Muhammadiyah Sragen
+          </a>
+          .
+        </small>
       </div>
     </footer>
   );

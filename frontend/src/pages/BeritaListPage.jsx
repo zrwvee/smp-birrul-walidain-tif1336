@@ -20,6 +20,7 @@ export default function BeritaListPage() {
     query.set("page", String(page));
     if (q) query.set("search", q);
 
+    setError("");
     setData(null);
     apiFetch(`/berita/?${query.toString()}`)
       .then(setData)
@@ -45,12 +46,16 @@ export default function BeritaListPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <h1 className="text-3xl font-extrabold text-[#045938]">Berita & Informasi</h1>
+        <p className="kicker mb-3">Kabar sekolah</p>
+        <h1 className="text-3xl font-extrabold text-[#045938]">
+          Berita & Informasi
+        </h1>
         <form onSubmit={handleSearch} className="flex gap-2">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            aria-label="Cari berita"
             placeholder="Cari berita..."
             className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-[#045938] focus:outline-none"
           />
@@ -75,19 +80,29 @@ export default function BeritaListPage() {
                 className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
               >
                 {b.gambar_sampul && (
-                  <img src={b.gambar_sampul} alt={b.judul} className="h-44 w-full object-cover" />
+                  <img
+                    src={b.gambar_sampul}
+                    alt={b.judul}
+                    className="h-44 w-full object-cover"
+                  />
                 )}
-                <div className="p-5">
-                  <p className="text-xs font-medium text-[#0b875b]">{b.tanggal_terbit}</p>
+                <div className="p-5 border-t-4 border-emerald-700">
+                  <p className="text-xs font-medium text-[#0b875b]">
+                    {b.tanggal_terbit}
+                  </p>
                   <h2 className="mt-1 font-bold text-slate-900">{b.judul}</h2>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">{b.ringkasan}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+                    {b.ringkasan}
+                  </p>
                 </div>
               </Link>
             ))}
           </div>
 
           {data.results?.length === 0 && (
-            <p className="mt-10 text-center text-sm text-slate-500">Tidak ada berita ditemukan.</p>
+            <p className="mt-10 text-center text-sm text-slate-500">
+              Tidak ada berita ditemukan.
+            </p>
           )}
 
           <div className="mt-10 flex items-center justify-center gap-3">
@@ -98,7 +113,9 @@ export default function BeritaListPage() {
             >
               Sebelumnya
             </button>
-            <span className="text-sm font-medium text-slate-700">Halaman {page}</span>
+            <span className="text-sm font-medium text-slate-700">
+              Halaman {page}
+            </span>
             <button
               disabled={!data.next}
               onClick={() => goPage(page + 1)}

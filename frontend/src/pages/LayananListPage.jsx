@@ -1,40 +1,40 @@
-// frontend/src/pages/LayananListPage.jsx
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
-import LoadingState from "../components/LoadingState";
+import { kind, Program } from "../components/Program";
+import Loading from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
-
 export default function LayananListPage() {
-  const [items, setItems] = useState(null);
-  const [error, setError] = useState("");
-
+  const [items, set] = useState(null),
+    [filter, choose] = useState(0),
+    [error, fail] = useState("");
   useEffect(() => {
-    document.title = "Program & Layanan — SMP Birrul Walidain";
-    apiFetch("/layanan/").then(setItems).catch((e) => setError(e.message));
+    document.title = "Program — SMP Birrul Walidain";
+    apiFetch("/layanan/")
+      .then(set)
+      .catch((e) => fail(e.message));
   }, []);
-
   if (error) return <ErrorState message={error} />;
-  if (!items) return <LoadingState />;
-
+  if (!items) return <Loading />;
+  const visible = items.filter(
+    (x) => !filter || (filter === 1 ? kind(x.nama) >= 0 : kind(x.nama) < 0),
+  );
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-3xl font-extrabold text-[#045938]">Program & Layanan</h1>
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
-        {items.map((item) => (
-          <Link
-            key={item.id}
-            to={`/layanan/${item.slug}`}
-            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#0b875b]"
-          >
-            {item.gambar && (
-              <img src={item.gambar} alt={item.nama} className="mb-4 h-40 w-full rounded-lg object-cover" />
-            )}
-            <h2 className="text-lg font-bold text-slate-900">{item.nama}</h2>
-            <p className="mt-2 text-sm text-slate-600">{item.ringkasan}</p>
-          </Link>
+    <section className="frame section">
+      <p className="kicker">Pilihan belajar</p>
+      <h1>Program sekolah</h1>
+      <div className="filters">
+        {["Semua", "Kelas unggulan", "Ekstrakurikuler"].map((n, i) => (
+          <button key={n} aria-pressed={i === filter} onClick={() => choose(i)}>
+            {n}
+          </button>
         ))}
       </div>
-    </div>
+      <div className="trio">
+        {visible.map((item) => (
+          <Program key={item.id} item={item} />
+        ))}
+      </div>
+      {!visible.length && <p>Belum ada program dalam kategori ini.</p>}
+    </section>
   );
 }

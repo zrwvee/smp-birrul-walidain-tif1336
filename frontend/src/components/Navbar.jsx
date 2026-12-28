@@ -1,85 +1,79 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { Menu, X, LayoutDashboard, Mail, Phone, MapPin } from "lucide-react";
 
-const navItems = [
-  { to: "/", label: "Beranda" },
-  { to: "/profil", label: "Profil" },
-  { to: "/layanan", label: "Program" },
-  { to: "/berita", label: "Berita" },
-  { to: "/agenda", label: "Agenda" },
-  { to: "/kontak", label: "Kontak" },
-];
-
+const links = {
+  "/": "Beranda",
+  "/profil": "Profil",
+  "/layanan": "Program",
+  "/berita": "Berita",
+  "/agenda": "Agenda",
+  "/galeri": "Galeri",
+  "/kontak": "Kontak",
+};
+export function Brand() {
+  return (
+    <Link className="brand" to="/">
+      <img width="49" height="49" src="/sekolah/logo.png" alt="" />
+      <span>
+        SMP Birrul Walidain<small>Muhammadiyah Sragen</small>
+      </span>
+    </Link>
+  );
+}
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setOpen(false);
+  }, [pathname]);
   return (
-    <header className="sticky top-0 z-50 border-b border-emerald-900/10 bg-[#045938] text-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-bold text-[#045938] ring-2 ring-[#d4a017]">
-            BW
-          </div>
-          <div>
-            <p className="text-sm font-bold leading-tight tracking-wide">SMP Birrul Walidain</p>
-            <p className="text-xs text-emerald-100">Muhammadiyah Sragen</p>
-          </div>
-        </Link>
-
-        <nav className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `rounded-md px-3 py-2 text-sm font-medium transition ${
-                  isActive ? "bg-white/15 text-[#f6d365]" : "text-white/90 hover:bg-white/10"
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-          <Link
-            to="/kelola"
-            className="ml-2 rounded-md bg-[#d4a017] px-3.5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-[#c19112]"
-          >
-            Dashboard
+    <>
+      <div className="topline">
+        <div className="frame">
+          <a href="tel:+622718823600">
+            <Phone />
+            (0271) 8823600
+          </a>
+          <a href="mailto:smpbirrulwalidainsragen@gmail.com">
+            <Mail />
+            smpbirrulwalidainsragen@gmail.com
+          </a>
+          <Link to="/kontak">
+            <MapPin />
+            Sragen, Jawa Tengah
           </Link>
-        </nav>
-
-        <button
-          onClick={() => setOpen(!open)}
-          className="rounded-md border border-white/30 px-3 py-1.5 text-sm md:hidden"
-          aria-label="Toggle menu"
-        >
-          {open ? "Tutup" : "Menu"}
-        </button>
+        </div>
       </div>
-
-      {open && (
-        <div className="border-t border-white/15 bg-[#034129] px-4 py-3 md:hidden">
-          <div className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-white hover:bg-white/10"
-              >
-                {item.label}
+      <header
+        className="mast"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+      >
+        <div className="frame">
+          <Brand />
+          <button
+            className="mobileNav"
+            aria-label="Menu navigasi"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <nav className={open ? "show" : ""} onClick={() => setOpen(false)}>
+            {Object.entries(links).map(([url, label]) => (
+              <NavLink key={url} to={url}>
+                {label}
               </NavLink>
             ))}
-            <Link
-              to="/kelola"
-              onClick={() => setOpen(false)}
-              className="mt-2 rounded-md bg-[#d4a017] px-3 py-2 text-center text-sm font-semibold text-slate-950"
-            >
-              Dashboard Pengurus
+            <Link className="portal" to="/kelola">
+              <LayoutDashboard size={17} /> Dashboard
             </Link>
-          </div>
+          </nav>
         </div>
-      )}
-    </header>
+      </header>
+    </>
   );
 }

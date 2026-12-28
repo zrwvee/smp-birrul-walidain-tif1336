@@ -21,7 +21,9 @@ export default function LoginPage() {
       setTokens(data.access, data.refresh);
       navigate("/kelola");
     } catch {
-      setError("Username atau password salah. Pastikan akun memiliki akses staf.");
+      setError(
+        "Username atau password salah. Pastikan akun memiliki akses staf.",
+      );
     } finally {
       setLoading(false);
     }
@@ -29,14 +31,32 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <form onSubmit={handleSubmit} className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-[#045938]">Masuk Pengurus</h1>
-        <p className="mt-1 text-sm text-slate-600">Kelola berita dan pesan masuk sekolah.</p>
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm"
+      >
+        <img
+          className="mb-5 w-14"
+          src="/sekolah/logo.png"
+          alt="SMP Birrul Walidain"
+        />
+        <h1 className="text-2xl font-extrabold text-[#045938]">
+          Masuk Pengurus
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Kelola berita dan pesan masuk sekolah.
+        </p>
 
-        {error && <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        {error && (
+          <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
         <div className="mt-5">
-          <label className="block text-sm font-medium text-slate-700">Username</label>
+          <label className="block text-sm font-medium text-slate-700">
+            Username
+          </label>
           <input
             type="text"
             required
@@ -47,7 +67,9 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-4">
-          <label className="block text-sm font-medium text-slate-700">Password</label>
+          <label className="block text-sm font-medium text-slate-700">
+            Password
+          </label>
           <input
             type="password"
             required

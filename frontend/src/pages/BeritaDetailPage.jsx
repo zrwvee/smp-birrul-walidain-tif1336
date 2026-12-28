@@ -22,7 +22,11 @@ export default function BeritaDetailPage() {
       .catch(() => setNotFound(true));
 
     apiFetch("/berita/?page=1")
-      .then((res) => setLainnya((res.results || []).filter((b) => b.slug !== slug).slice(0, 3)))
+      .then((res) =>
+        setLainnya(
+          (res.results || []).filter((b) => b.slug !== slug).slice(0, 3),
+        ),
+      )
       .catch(() => {});
   }, [slug]);
 
@@ -31,16 +35,41 @@ export default function BeritaDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <Link to="/berita" className="text-sm font-semibold text-[#0b875b] hover:underline">
+      <Link
+        to="/berita"
+        className="text-sm font-semibold text-[#0b875b] hover:underline"
+      >
         ← Kembali ke berita
       </Link>
-      <p className="mt-4 text-sm font-medium text-[#0b875b]">{berita.tanggal_terbit}</p>
-      <h1 className="mt-1 text-3xl font-extrabold text-[#045938]">{berita.judul}</h1>
+      <p className="mt-4 text-sm font-medium text-[#0b875b]">
+        {berita.tanggal_terbit}
+      </p>
+      <h1 className="mt-1 text-3xl font-extrabold text-[#045938]">
+        {berita.judul}
+      </h1>
       {berita.gambar_sampul && (
-        <img src={berita.gambar_sampul} alt={berita.judul} className="mt-6 h-80 w-full rounded-xl object-cover" />
+        <img
+          src={berita.gambar_sampul}
+          alt={berita.judul}
+          className="mt-6 h-80 w-full rounded-xl object-cover"
+        />
       )}
       <article className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-        {berita.isi}
+        {berita.isi.split(/(https:\/\/[^\s]+)/g).map((part, i) =>
+          part.startsWith("https://") ? (
+            <a
+              key={i}
+              href={part}
+              target="_blank"
+              rel="noreferrer"
+              className="underline text-emerald-800"
+            >
+              Buka artikel asli ↗
+            </a>
+          ) : (
+            part
+          ),
+        )}
       </article>
 
       {lainnya.length > 0 && (

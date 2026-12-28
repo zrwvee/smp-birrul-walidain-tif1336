@@ -3,14 +3,21 @@ import { apiFetch } from "../api/client";
 
 export default function KontakPage() {
   const [profil, setProfil] = useState(null);
-  const [form, setForm] = useState({ nama: "", email: "", subjek: "", pesan: "" });
+  const [form, setForm] = useState({
+    nama: "",
+    email: "",
+    subjek: "",
+    pesan: "",
+  });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     document.title = "Kontak — SMP Birrul Walidain Muhammadiyah Sragen";
-    apiFetch("/profil/").then(setProfil).catch(() => {});
+    apiFetch("/profil/")
+      .then(setProfil)
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e) => {
@@ -38,55 +45,88 @@ export default function KontakPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
+      <p className="kicker mb-3">Kontak sekolah</p>
       <h1 className="text-3xl font-extrabold text-[#045938]">Hubungi Kami</h1>
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <img
+            src="/sekolah/kampus.png"
+            alt="Lingkungan sekolah dari udara"
+            className="rounded-xl mb-6 w-full"
+          />
           <h2 className="text-xl font-bold text-[#045938]">Informasi Kontak</h2>
           <p className="mt-3 text-sm text-slate-700">
-            <strong>Alamat:</strong> {profil?.alamat || "Sragen, Jawa Tengah"}
+            <strong>Alamat:</strong>{" "}
+            {profil?.alamat ||
+              "Jalan Tuntang No. 5, Cantel Wetan, Sragen Tengah, Jawa Tengah"}
           </p>
           <p className="mt-2 text-sm text-slate-700">
-            <strong>Jam Layanan:</strong> {profil?.jam_layanan || "Senin–Jumat"}
+            <strong>Jam Layanan:</strong>{" "}
+            {profil?.jam_layanan || "Hubungi sekolah untuk konfirmasi"}
           </p>
           <p className="mt-2 text-sm text-slate-700">
-            <strong>Email:</strong> {profil?.email || "info@smpbirrulwalidainsragen.sch.id"}
+            <strong>Email:</strong>{" "}
+            {profil?.email || "smpbirrulwalidainsragen@gmail.com"}
           </p>
           <p className="mt-2 text-sm text-slate-700">
-            <strong>Telepon:</strong> {profil?.telepon || "Belum tersedia"}
+            <strong>Telepon:</strong> {profil?.telepon || "(0271) 8823600"}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
           <h2 className="text-xl font-bold text-[#045938]">Kirim Pesan</h2>
           {success && (
-            <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{success}</div>
+            <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+              {success}
+            </div>
           )}
           {errors.non_field && (
-            <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{errors.non_field}</div>
+            <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {errors.non_field}
+            </div>
           )}
 
           {["nama", "email", "subjek"].map((field) => (
             <div key={field} className="mt-4">
-              <label className="block text-sm font-medium capitalize text-slate-700">{field}</label>
+              <label
+                htmlFor={field}
+                className="block text-sm font-medium capitalize text-slate-700"
+              >
+                {field}
+              </label>
               <input
+                id={field}
                 type={field === "email" ? "email" : "text"}
                 value={form[field]}
                 onChange={(e) => setForm({ ...form, [field]: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#045938] focus:outline-none"
               />
-              {errors[field] && <p className="mt-1 text-xs text-red-600">{errors[field].join(" ")}</p>}
+              {errors[field] && (
+                <p className="mt-1 text-xs text-red-600">
+                  {errors[field].join(" ")}
+                </p>
+              )}
             </div>
           ))}
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-slate-700">Pesan</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Pesan
+            </label>
             <textarea
               rows={4}
               value={form.pesan}
               onChange={(e) => setForm({ ...form, pesan: e.target.value })}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#045938] focus:outline-none"
             />
-            {errors.pesan && <p className="mt-1 text-xs text-red-600">{errors.pesan.join(" ")}</p>}
+            {errors.pesan && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.pesan.join(" ")}
+              </p>
+            )}
           </div>
 
           <button
