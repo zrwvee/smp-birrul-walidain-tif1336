@@ -22,21 +22,38 @@ export default function KontakPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    if (form.pesan.trim().length < 20) {
+      setErrors({ pesan: ["Isi pesan minimal 20 karakter."] });
+      return;
+    }
     setErrors({});
     setSuccess("");
     setSubmitting(true);
     try {
-      await apiFetch("/pesan/", {
+      const result = await apiFetch("/pesan/", {
+        publicRequest: true,
         method: "POST",
         body: JSON.stringify(form),
       });
+      if (!result?.id)
+        throw new Error("Server belum mengonfirmasi penerimaan pesan.");
       setForm({ nama: "", email: "", subjek: "", pesan: "" });
-      setSuccess("Terima kasih! Pesan Anda telah berhasil dikirim ke sekolah.");
+      setSuccess(
+        "Terima kasih. Pesan Anda sudah masuk ke kotak masuk admin sekolah.",
+      );
     } catch (err) {
       if (err.status === 400 && err.data) {
         setErrors(err.data);
       } else {
-        setErrors({ non_field: err.message });
+        setErrors({
+          non_field:
+            err.status === 429
+              ? "Batas pengiriman tercapai. Silakan coba lagi nanti."
+              : err.message === "Failed to fetch"
+                ? "Pengiriman belum terkonfirmasi. Periksa koneksi Anda."
+                : err.message,
+        });
       }
     } finally {
       setSubmitting(false);
@@ -74,17 +91,33 @@ export default function KontakPage() {
         </div>
 
         <form
+          onInput={() => {
+            setSuccess("");
+            setErrors({});
+          }}
           onSubmit={handleSubmit}
           className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
         >
-          <h2 className="text-xl font-bold text-[#045938]">Kirim Pesan</h2>
+          <h2 className="text-xl font-bold text-[#045938]">
+            Kirim Pesan ke Admin
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Admin membaca pesan Anda melalui dashboard sekolah. Email hanya
+            digunakan sebagai identitas pengirim.
+          </p>
           {success && (
-            <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            <div
+              role="status"
+              className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
+            >
               {success}
             </div>
           )}
           {errors.non_field && (
-            <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
               {errors.non_field}
             </div>
           )}
@@ -99,6 +132,9 @@ export default function KontakPage() {
               </label>
               <input
                 id={field}
+                required
+                disabled={submitting}
+                maxLength={{ nama: 120, email: 254, subjek: 200 }[field]}
                 type={field === "email" ? "email" : "text"}
                 value={form[field]}
                 onChange={(e) => setForm({ ...form, [field]: e.target.value })}
@@ -113,15 +149,26 @@ export default function KontakPage() {
           ))}
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="pesan"
+              className="block text-sm font-medium text-slate-700"
+            >
               Pesan
             </label>
             <textarea
+              id="pesan"
               rows={4}
+              required
+              disabled={submitting}
+              minLength={20}
+              aria-describedby="petunjuk"
               value={form.pesan}
               onChange={(e) => setForm({ ...form, pesan: e.target.value })}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#045938] focus:outline-none"
             />
+            <p id="petunjuk" className="mt-1 text-xs text-slate-500">
+              Minimal 20 karakter · {form.pesan.trim().length} karakter
+            </p>
             {errors.pesan && (
               <p className="mt-1 text-xs text-red-600">
                 {errors.pesan.join(" ")}
@@ -134,7 +181,7 @@ export default function KontakPage() {
             type="submit"
             className="mt-5 w-full rounded-lg bg-[#045938] py-2.5 text-sm font-bold text-white transition hover:bg-[#034129] disabled:opacity-50"
           >
-            {submitting ? "Mengirim..." : "Kirim Pesan"}
+            {submitting ? "Mengirim..." : "Kirim Pesan ke Admin"}
           </button>
         </form>
       </div>

@@ -15,7 +15,8 @@ export function clearTokens() {
 }
 
 export async function apiFetch(endpoint, options = {}) {
-  const token = getToken();
+  const { publicRequest, ...requestOptions } = options;
+  const token = publicRequest ? null : getToken();
   const headers = { ...(options.headers || {}) };
 
   if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
@@ -26,7 +27,7 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   const res = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
+    ...requestOptions,
     headers,
   });
 

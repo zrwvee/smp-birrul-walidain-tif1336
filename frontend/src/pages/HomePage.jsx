@@ -7,6 +7,8 @@ import {
   CalendarDays,
   MapPin,
   Newspaper,
+  Pause,
+  Play,
 } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { Program, classes, kind } from "../components/Program";
@@ -40,6 +42,15 @@ const slides = [
 ];
 function Hero() {
   const [slide, set] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setTimeout(
+      () => set((current) => (current + 1) % slides.length),
+      5000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [slide, paused]);
   const change = (d) => set((s) => (s + d + slides.length) % slides.length);
   const [img, alt, line, gold, cta, path] = slides[slide];
   return (
@@ -60,7 +71,7 @@ function Hero() {
         fetchPriority="high"
       />
       <div className="frame">
-        <div className="intro" aria-live="polite">
+        <div className="intro" aria-live={paused ? "polite" : "off"}>
           <p className="kicker">Qur’anic Character School</p>
           <h1 key={line}>
             {line}
@@ -79,18 +90,19 @@ function Hero() {
             </Link>
           </div>
         </div>
-        <div className="controls">
+        <div className="controls" style={{ gap: "clamp(4px, 1.6vw, 10px)" }}>
           <button aria-label="Slide sebelumnya" onClick={() => change(-1)}>
             <ArrowLeft />
           </button>
           <button aria-label="Slide berikutnya" onClick={() => change(1)}>
             <ArrowRight />
           </button>
-          <b>0{slide + 1}</b>
+          <b style={{ marginLeft: "min(1vw, 12px)" }}>0{slide + 1}</b>
           <div>
             {slides.map((s, i) => (
               <button
                 key={s[0]}
+                style={{ width: "clamp(20px, 7vw, 36px)" }}
                 aria-label={"Slide " + (i + 1)}
                 aria-pressed={slide === i}
                 onClick={() => set(i)}
@@ -98,6 +110,15 @@ function Hero() {
             ))}
           </div>
           03
+          <button
+            aria-label={
+              paused ? "Lanjutkan slide otomatis" : "Jeda slide otomatis"
+            }
+            title={paused ? "Lanjutkan" : "Jeda"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
         </div>
       </div>
     </section>
