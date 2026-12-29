@@ -35,4 +35,4 @@ Vercel menggunakan Root Directory frontend, Build Command npm run build, dan Out
 - Sumber tiap aset tercatat di frontend/SUMBER-FOTO.md. Pastikan izin publikasi mencakup foto siswa dan logo. Galeri bersifat statis. Untuk menambah foto, simpan file di public/sekolah dan ubah list pada src/pages/Galeri.jsx.
 - Banner beranda ada di src/pages/HomePage.jsx. Tiga kelas unggulan dikenali melalui nama atau kode TCP, ICP, ITCP di src/components/Program.jsx. Entri lain dikelompokkan sebagai ekstrakurikuler. Jika menambah jenis layanan baru, sesuaikan kategori tersebut.
 - Foto program dari API diutamakan bila tersedia. Berita hanya menggunakan sampul dari API agar foto kegiatan lain tidak disalahartikan sebagai dokumentasi berita.
-- Supabase dan Render tetap memakai konfigurasi lama. Impor data tidak perlu dijalankan lagi.
+- Supabase dan Render tetap memakai konfigurasi lama. Import data tidak perlu dijalankan lagi.
