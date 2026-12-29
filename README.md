@@ -142,7 +142,7 @@ uv sync --locked --no-dev --no-install-project && .venv/bin/python manage.py col
 sh start.sh
 ```
 
-3. Saat impor pertama pastikan USE_S3=true dan RUN_SEED_DATA=true. Periksa log migrasi, jumlah agenda baru dan [respons arsip](https://smp-birrul-walidain-backend.onrender.com/api/agenda/?waktu=selesai). Setelah berhasil ubah RUN_SEED_DATA=false. Jika memakai cek kesehatan pilih `/api/layanan/`.
+3. Saat import pertama pastikan USE_S3=true dan RUN_SEED_DATA=true. Periksa log migrasi, jumlah agenda baru dan [respons arsip](https://smp-birrul-walidain-backend.onrender.com/api/agenda/?waktu=selesai). Setelah berhasil ubah RUN_SEED_DATA=false. Jika memakai cek kesehatan pilih `/api/layanan/`.
 4. Pada Vercel pilih root `frontend`, framework Vite dan output `dist`. Jalankan deploy setelah VITE_API_URL terisi. Buka langsung `/agenda`, lalu refresh.
 5. Uji publikasi berita dengan foto, kirim pesan, tandai dibaca dan deploy ulang. Muat ulang berita untuk memperoleh URL gambar baru. URL bertanda tangan berlaku satu jam. Periksa juga CSS admin saat DEBUG=False.
 
