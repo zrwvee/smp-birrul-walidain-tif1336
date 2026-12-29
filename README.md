@@ -11,8 +11,6 @@ Tugas 2 Pemrograman Web Berbasis Framework (TIF1336). Proyek kuliah ini memperke
 | Azwar Dipo Astuko | L200240173 | Mengurus izin dan sumber data sekolah, mengelola GitHub, memasang frontend di Vercel dan backend di Render, mengatur koneksi Supabase serta domain, dan menguji integrasi tampilan dengan API. |
 | Gibran Alghifari Maulana Masli | L200240172 | Mendesain dan membuat frontend dan menjalankan awal dengan local sebelum dideploy. |
 
-Kode dasar berasal dari proyek SMP Birrul Walidain milik tim. Pemakaian ulang kode Tugas 1 dan sumbernya masih perlu dikonfirmasi. Tim menggunakan bantuan ChatGPT/Codex untuk pengembangan kode, penyiapan data, pengujian lokal dan dokumentasi. Kredensial akun demo staf disampaikan langsung kepada dosen secara terpisah.
-
 ## Data dan izin
 
 Kepala sekolah, Ustad Jamil, memberikan izin tertulis untuk penggunaan logo sekolah dan publikasi foto siswa yang wajahnya dapat dikenali. Lembar izin bertanda tangan diserahkan terpisah melalui Google Classroom. Daftar pengurus, periode jabatan dan jam layanan belum diperoleh. Halaman profil menunggu data pengurus dari sekolah.
