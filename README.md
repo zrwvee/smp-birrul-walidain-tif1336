@@ -13,7 +13,7 @@ Tugas 2 Pemrograman Web Berbasis Framework (TIF1336). Proyek kuliah ini memperke
 
 ## Data dan izin
 
-Kepala sekolah, Ustad Jamil, memberikan izin tertulis untuk penggunaan logo sekolah dan publikasi foto siswa yang wajahnya dapat dikenali. Lembar izin bertanda tangan diserahkan terpisah melalui Google Classroom. Daftar pengurus, periode jabatan dan jam layanan belum diperoleh. Halaman profil menunggu data pengurus dari sekolah.
+Kepala sekolah, Ustad Jamil, memberikan izin secara langsung untuk penggunaan logo sekolah dan publikasi foto siswa yang wajahnya dapat dikenali. Daftar pengurus, periode jabatan dan jam layanan belum diperoleh. Halaman profil menunggu data pengurus dari sekolah.
 
 Impor awal memuat satu profil, tiga kelas unggulan, 12 ekstrakurikuler, enam berita dan 12 kegiatan yang sudah berlangsung. Tujuh kegiatan olahraga dan bela diri merupakan bagian dari 12 ekstrakurikuler. Tanggal agenda mengikuti keterangan pelaksanaan dalam artikel. Untuk pendaftaran, tanggal yang muncul adalah awal pendaftaran. Jika jam tidak disebutkan, API menyimpan penanda 00.00 WIB dan antarmuka menyembunyikannya. Jadwal mendatang dapat ditambah di admin setelah dikonfirmasi sekolah.
 
@@ -149,5 +149,3 @@ sh start.sh
 JWT akses (2 jam) dan refresh (7 hari) tersimpan di localStorage. Skrip berbahaya yang berjalan pada origin yang sama dapat mencurinya melalui XSS. React menampilkan isi berita sebagai teks. Aplikasi hanya mengirim Bearer ke endpoint kelola. Saat menerima 401 atau 403 di dashboard, aplikasi menghapus token dan kembali ke halaman masuk. Tidak ada refresh otomatis. Keluar menghapus token dari browser. Gunakan akun staf tersendiri untuk demo dan nonaktifkan sesudah penilaian.
 
 Pengunjung mengirim POST /api/pesan/. Django memvalidasi minimal 20 karakter dan membatasi lima percobaan per jam per IP. Pesan tersimpan di database. Dashboard memuat ulang kotak masuk setiap 30 detik saat aktif dan saat tab dibuka kembali. Staf hanya dapat mengubah status baca. Admin Django menampilkan pesan dalam mode baca-saja. Tidak ada pengiriman otomatis ke email atau telepon.
-
-Lihat [panduan demo dan pengumpulan](docs/DEMO.md).
